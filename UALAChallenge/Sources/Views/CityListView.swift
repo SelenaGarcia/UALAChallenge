@@ -17,8 +17,21 @@ struct CityListView: View {
         GeometryReader { geometry in
             if geometry.size.width > 600 {
                 HStack(spacing: 0) {
-                    cityList
-                        .frame(width: geometry.size.width * 0.3)
+                    VStack {
+                        TextField("Search cities...", text: $viewModel.searchText)
+                            .textFieldStyle(RoundedBorderTextFieldStyle())
+                            .padding(.horizontal)
+
+                        Toggle("Show only favorites", isOn: $viewModel.showOnlyFavorites)
+                            .padding(.horizontal)
+
+                        List(viewModel.filteredCities) { city in
+                            cityRow(city)
+                        }
+                        .listStyle(.plain)
+                    }
+                    .frame(width: geometry.size.width * 0.3)
+
                     if let city = selectedCityForMap {
                         CityMapView(city: city)
                             .frame(width: geometry.size.width * 0.7)
@@ -33,7 +46,18 @@ struct CityListView: View {
                 }
             } else {
                 NavigationStack {
-                    cityList
+                    VStack {
+                        TextField("Search cities...", text: $viewModel.searchText)
+                            .textFieldStyle(RoundedBorderTextFieldStyle())
+                            .padding(.horizontal)
+
+                        Toggle("Show only favorites", isOn: $viewModel.showOnlyFavorites)
+                            .padding(.horizontal)
+
+                        List(viewModel.filteredCities) { city in
+                            cityRow(city)
+                        }
+                        .listStyle(.plain)
                         .navigationTitle("Cities")
                         .navigationDestination(item: $selectedCityForMap) { city in
                             CityFullMapView(city: city)
@@ -41,46 +65,44 @@ struct CityListView: View {
                         .navigationDestination(item: $selectedCityForDetail) { city in
                             CityDetailView(city: city)
                         }
+                    }
                 }
             }
         }
     }
 
-    private var cityList: some View {
-        List(viewModel.cities) { city in
-            HStack {
-                VStack(alignment: .leading) {
-                    Text("\(city.name), \(city.country)")
-                        .font(.headline)
-                    Text("Lat: \(city.coordinate.latitude), Lon: \(city.coordinate.longitude)")
-                        .font(.caption)
-                        .foregroundColor(.secondary)
-                }
-                .contentShape(Rectangle())
-
-                Spacer()
-
-                Button {
-                    viewModel.toggleFavorite(city)
-                } label: {
-                    Image(systemName: city.isFavorite ? "heart.fill" : "heart")
-                        .foregroundColor(city.isFavorite ? .red : .gray)
-                }
-                .buttonStyle(BorderlessButtonStyle())
-
-                Button {
-                    selectedCityForDetail = city
-                } label: {
-                    Image(systemName: "info.circle")
-                        .foregroundColor(.blue)
-                }
-                .buttonStyle(BorderlessButtonStyle())
+    private func cityRow(_ city: City) -> some View {
+        HStack {
+            VStack(alignment: .leading) {
+                Text("\(city.name), \(city.country)")
+                    .font(.headline)
+                Text("Lat: \(city.coordinate.latitude), Lon: \(city.coordinate.longitude)")
+                    .font(.caption)
+                    .foregroundColor(.secondary)
             }
             .contentShape(Rectangle())
-            .onTapGesture {
-                selectedCityForMap = city
+
+            Spacer()
+
+            Button {
+                viewModel.toggleFavorite(city)
+            } label: {
+                Image(systemName: city.isFavorite ? "heart.fill" : "heart")
+                    .foregroundColor(city.isFavorite ? .red : .gray)
             }
+            .buttonStyle(BorderlessButtonStyle())
+
+            Button {
+                selectedCityForDetail = city
+            } label: {
+                Image(systemName: "info.circle")
+                    .foregroundColor(.blue)
+            }
+            .buttonStyle(BorderlessButtonStyle())
         }
-        .listStyle(.plain)
+        .contentShape(Rectangle())
+        .onTapGesture {
+            selectedCityForMap = city
+        }
     }
 }

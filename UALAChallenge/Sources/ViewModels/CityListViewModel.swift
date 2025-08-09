@@ -45,4 +45,22 @@ final class CityListViewModel: ObservableObject {
             cities[index].isFavorite.toggle()
         }
     }
+
+    @Published var searchText: String = ""
+    @Published var showOnlyFavorites: Bool = false
+
+    var filteredCities: [City] {
+        cities
+            .filter { city in
+                (!showOnlyFavorites || city.isFavorite)
+                &&
+                (searchText.isEmpty || city.name.lowercased().hasPrefix(searchText.lowercased()))
+            }
+            .sorted {
+                if $0.name == $1.name {
+                    return $0.country < $1.country
+                }
+                return $0.name < $1.name
+            }
+    }
 }
