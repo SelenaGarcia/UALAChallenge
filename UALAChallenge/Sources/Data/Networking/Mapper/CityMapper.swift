@@ -12,5 +12,6 @@ extension City {
         self.country = dto.country
         self.latitude = dto.coord.lat
         self.longitude = dto.coord.lon
+        self.isFavorite = false
     }
 }

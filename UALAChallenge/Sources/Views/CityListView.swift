@@ -18,27 +18,36 @@ struct CityListView: View {
     @State private var selectedCityForDetail: City?
 
     var body: some View {
-        GeometryReader { geometry in
-            if geometry.size.width > 600 {
-                LandscapeCityList(
-                    cities: viewModel.filteredCities,
-                    viewModel: viewModel,
-                    selectedCityForMap: $selectedCityForMap,
-                    selectedCityForDetail: $selectedCityForDetail,
-                    width: geometry.size.width
-                )
+        Group {
+            if viewModel.isLoading {
+                ProgressView("Loading cities...")
+            } else if let errorMessage = viewModel.errorMessage {
+                Text(errorMessage)
+                    .foregroundColor(.red)
+                    .multilineTextAlignment(.center)
+                    .padding()
             } else {
-                PortraitCityList(
-                    cities: viewModel.filteredCities,
-                    viewModel: viewModel,
-                    selectedCityForMap: $selectedCityForMap,
-                    selectedCityForDetail: $selectedCityForDetail
-                )
+                GeometryReader { geometry in
+                    if geometry.size.width > 600 {
+                        LandscapeCityList(
+                            cities: viewModel.filteredCities,
+                            viewModel: viewModel,
+                            selectedCityForMap: $selectedCityForMap,
+                            selectedCityForDetail: $selectedCityForDetail,
+                            width: geometry.size.width
+                        )
+                    } else {
+                        PortraitCityList(
+                            cities: viewModel.filteredCities,
+                            viewModel: viewModel,
+                            selectedCityForMap: $selectedCityForMap,
+                            selectedCityForDetail: $selectedCityForDetail
+                        )
+                    }
+                }
             }
-        }
-        .task {
+        }.task {
             await viewModel.loadCities()
         }
     }
 }
-

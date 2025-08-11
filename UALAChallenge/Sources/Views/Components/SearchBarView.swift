@@ -13,6 +13,6 @@ struct SearchBarView: View {
     var body: some View {
         TextField("Search cities...", text: $searchText)
             .textFieldStyle(RoundedBorderTextFieldStyle())
-            .padding(.horizontal)
+            .padding(10)
     }
 }
