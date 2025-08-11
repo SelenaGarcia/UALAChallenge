@@ -20,8 +20,10 @@ struct CityMapView: View {
     }
 
     var body: some View {
-        Map(coordinateRegion: $region, annotationItems: [city]) { city in
-            MapMarker(coordinate: city.coordinate, tint: .red)
+        Map {
+            Marker(coordinate: city.coordinate) {
+                Text(city.name)
+            }
         }
         .ignoresSafeArea()
     }

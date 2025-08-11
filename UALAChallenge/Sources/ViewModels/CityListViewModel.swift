@@ -40,6 +40,7 @@ final class CityListViewModel: ObservableObject {
         City(name: "Rosario", country: "AR",
              coordinate: CLLocationCoordinate2D(latitude: -32.9442, longitude: -60.6505))
     ]
+
     func toggleFavorite(_ city: City) {
         if let index = cities.firstIndex(of: city) {
             cities[index].isFavorite.toggle()

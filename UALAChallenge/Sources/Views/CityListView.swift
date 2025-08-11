@@ -11,7 +11,6 @@ import SwiftData
 
 struct CityListView: View {
     @Environment(\.modelContext) private var modelContext
-    @Query(sort: [SortDescriptor(\City.name), SortDescriptor(\City.country)]) private var allCities: [City]
 
     @StateObject private var viewModel = CityListViewModel()
 
@@ -22,7 +21,7 @@ struct CityListView: View {
         GeometryReader { geometry in
             if geometry.size.width > 600 {
                 LandscapeCityList(
-                    cities: allCities,
+                    cities: viewModel.filteredCities,
                     viewModel: viewModel,
                     selectedCityForMap: $selectedCityForMap,
                     selectedCityForDetail: $selectedCityForDetail,
@@ -30,15 +29,12 @@ struct CityListView: View {
                 )
             } else {
                 PortraitCityList(
-                    cities: allCities,
+                    cities: viewModel.filteredCities,
                     viewModel: viewModel,
                     selectedCityForMap: $selectedCityForMap,
                     selectedCityForDetail: $selectedCityForDetail
                 )
             }
-        }
-        .onAppear {
-            viewModel.loadSampleCitiesIfNeeded(existing: allCities)
         }
     }
 }

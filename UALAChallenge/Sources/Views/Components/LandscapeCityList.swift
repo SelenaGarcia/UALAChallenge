@@ -19,8 +19,8 @@ struct LandscapeCityList: View {
                 SearchBarView(searchText: $viewModel.searchText)
                 FavoritesToggleView(showOnlyFavorites: $viewModel.showOnlyFavorites)
                 CityListViewComponent(
-                    cities: viewModel.filterCities(cities),
-                    toggleFavorite: viewModel.toggleFavorite(for:),
+                    cities: cities,
+                    toggleFavorite: viewModel.toggleFavorite,
                     onSelectMap: { selectedCityForMap = $0 },
                     onSelectDetail: { selectedCityForDetail = $0 }
                 )
