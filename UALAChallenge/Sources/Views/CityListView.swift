@@ -36,6 +36,9 @@ struct CityListView: View {
                 )
             }
         }
+        .task {
+            await viewModel.loadCities()
+        }
     }
 }
 

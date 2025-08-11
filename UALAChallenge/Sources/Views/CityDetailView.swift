@@ -16,7 +16,7 @@ struct CityDetailView: View {
                 .bold()
             Text("Country: \(city.country)")
                 .font(.title3)
-            Text("Latitude: \(city.coordinate.latitude), Longitude: \(city.coordinate.longitude)")
+            Text("Latitude: \(city.latitude), Longitude: \(city.longitude)")
             CityMapView(city: city)
                 .navigationTitle(city.name)
                 .navigationBarTitleDisplayMode(.inline)
