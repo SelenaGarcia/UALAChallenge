@@ -29,6 +29,26 @@
 		00B708D02E464FBE00BA2E2E /* UALAChallengeUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = UALAChallengeUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		007DB6472E4AA12000D20EC9 /* Exceptions for "UALAChallengeTests" folder in "UALAChallengeTests" target */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				TestResources/cities_mock.json,
+			);
+			target = 00B708C52E464FBE00BA2E2E /* UALAChallengeTests */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+		007DB6482E4AA12000D20EC9 /* Exceptions for "UALAChallengeTests" folder in "Compile Sources" phase from "UALAChallengeTests" target */ = {
+			isa = PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet;
+			buildPhase = 00B708C22E464FBE00BA2E2E /* Sources */;
+			membershipExceptions = (
+				TestResources/cities_mock.json,
+			);
+		};
+/* End PBXFileSystemSynchronizedGroupBuildPhaseMembershipExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		00B708B92E464FBD00BA2E2E /* UALAChallenge */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
@@ -37,6 +57,10 @@
 		};
 		00B708C92E464FBE00BA2E2E /* UALAChallengeTests */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				007DB6472E4AA12000D20EC9 /* Exceptions for "UALAChallengeTests" folder in "UALAChallengeTests" target */,
+				007DB6482E4AA12000D20EC9 /* Exceptions for "UALAChallengeTests" folder in "Compile Sources" phase from "UALAChallengeTests" target */,
+			);
 			path = UALAChallengeTests;
 			sourceTree = "<group>";
 		};
