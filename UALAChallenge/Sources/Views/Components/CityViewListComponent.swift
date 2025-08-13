@@ -11,6 +11,7 @@ struct CityListViewComponent: View {
     let toggleFavorite: (City) -> Void
     let onSelectMap: (City) -> Void
     let onSelectDetail: (City) -> Void
+    let onRefresh: () async -> Void
 
     var body: some View {
         List(cities) { city in
@@ -21,10 +22,10 @@ struct CityListViewComponent: View {
                 onSelectDetail: onSelectDetail
             )
         }
-        // https://www.hackingwithswift.com/articles/210/how-to-fix-slow-list-updates-in-swiftui
         .id(UUID())
         .refreshable(action: {
             print("Refreshing!")
+            await onRefresh()
         })
         .listStyle(.plain)
     }

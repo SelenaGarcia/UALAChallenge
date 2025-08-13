@@ -23,7 +23,10 @@ struct LandscapeCityList: View {
                         cities: cities,
                         toggleFavorite: viewModel.toggleFavorite,
                         onSelectMap: { selectedCityForMap = $0 },
-                        onSelectDetail: { selectedCityForDetail = $0 }
+                        onSelectDetail: { selectedCityForDetail = $0 },
+                        onRefresh: {
+                            await viewModel.loadCities(stratgy: .remoteOnly)
+                        }
                     )
                 }
                 .frame(width: width * 0.3)

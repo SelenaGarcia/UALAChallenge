@@ -11,16 +11,15 @@ import SwiftData
 
 struct CityListView: View {
     @StateObject private var viewModel: CityListViewModel
-
-    init(modelContext: ModelContext) {
-        let vm = CityListViewModel(context: modelContext)
-        vm.isLoading = true
-        _viewModel = StateObject(wrappedValue: vm)
-
-    }
-
     @State private var selectedCityForMap: City?
     @State private var selectedCityForDetail: City?
+
+    init(modelContext: ModelContext) {
+        let repo = CityRepository(context: modelContext)
+        let vm = CityListViewModel(repository: repo)
+        vm.isLoading = true
+        _viewModel = StateObject(wrappedValue: vm)
+    }
 
     var body: some View {
         Group {

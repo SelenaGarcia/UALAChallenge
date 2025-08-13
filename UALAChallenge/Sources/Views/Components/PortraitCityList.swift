@@ -21,7 +21,10 @@ struct PortraitCityList: View {
                     cities: cities,
                     toggleFavorite: viewModel.toggleFavorite,
                     onSelectMap: { selectedCityForMap = $0 },
-                    onSelectDetail: { selectedCityForDetail = $0 }
+                    onSelectDetail: { selectedCityForDetail = $0 },
+                    onRefresh: {
+                        await viewModel.loadCities(stratgy: .remoteOnly)
+                    }
                 )
                 .navigationTitle("Cities (\(cities.count))")
                 .navigationDestination(item: $selectedCityForMap) { city in
