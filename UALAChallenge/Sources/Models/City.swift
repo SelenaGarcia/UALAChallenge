@@ -6,17 +6,29 @@
 //
 
 import MapKit
+import SwiftData
 
-struct City: Identifiable, Hashable {
-    let id: Int
-    let name: String
-    let country: String
-    let latitude: Double
-    let longitude: Double
-    var isFavorite: Bool = false
+@Model
+final class City: Identifiable, Hashable {
+    @Attribute(.unique) var id: Int
+    var name: String
+    var country: String
+    var latitude: Double
+    var longitude: Double
+    @Attribute var nameLowerCased: String
+    var isFavorite: Bool
+
+    init(id: Int, name: String, country: String, latitude: Double, longitude: Double, isFavorite: Bool) {
+        self.id = id
+        self.name = name
+        self.country = country
+        self.latitude = latitude
+        self.longitude = longitude
+        self.nameLowerCased = name.lowercased()
+        self.isFavorite = isFavorite
+    }
 
     var coordinate: CLLocationCoordinate2D {
         CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
     }
 }
-

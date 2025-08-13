@@ -6,12 +6,13 @@
 //
 
 extension City {
-    init(from dto: CityDTO) {
-        self.id = dto.id
-        self.name = dto.name
-        self.country = dto.country
-        self.latitude = dto.coord.lat
-        self.longitude = dto.coord.lon
-        self.isFavorite = false
+    convenience init(from dto: CityDTO) {
+        self.init(id: dto.id,
+                  name: dto.name,
+                  country: dto.country,
+                  latitude: dto.coord.lat,
+                  longitude: dto.coord.lon,
+                  isFavorite: false,
+        )
     }
 }

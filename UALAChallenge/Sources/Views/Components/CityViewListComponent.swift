@@ -21,6 +21,11 @@ struct CityListViewComponent: View {
                 onSelectDetail: onSelectDetail
             )
         }
+        // https://www.hackingwithswift.com/articles/210/how-to-fix-slow-list-updates-in-swiftui
+        .id(UUID())
+        .refreshable(action: {
+            print("Refreshing!")
+        })
         .listStyle(.plain)
     }
 }

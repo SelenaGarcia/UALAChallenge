@@ -4,61 +4,136 @@
 //
 //  Created by Selena García Lobo on 08/08/2025.
 //
+
 import SwiftUI
 import MapKit
+import SwiftData
 
 @MainActor
 final class CityListViewModel: ObservableObject {
-    @Published var cities: [City] = []
+
+    // MARK: - Dependencies
+    private let context: ModelContext
+    private let apiService: APIService
+    private let favoritesManager: FavoritesManager
+
+    // MARK: - Constants
+    private let citiesURL = "https://gist.githubusercontent.com/hernan-uala/dce8843a8edbe0b0018b32e137bc2b3a/raw/0996accf70cb0ca0e16f9a99e0ee185fafca7af1/cities.json"
+
+    // MARK: - Published Properties
+    @Published private(set) var filteredCities: [City] = []
     @Published var isLoading = false
     @Published var errorMessage: String?
-    @Published var searchText: String = ""
-    @Published var showOnlyFavorites: Bool = false
+    @Published var searchText = "" {
+        didSet { scheduleSearch() }
+    }
+    @Published var showOnlyFavorites = false {
+        didSet { scheduleSearch() }
+    }
 
-    private let favoritesManager = FavoritesManager()
-    private let apiService = APIService()
+    // MARK: - Private State
+    private var cities: [City] = []
+    private var preSearchedMaps: [String: [City]] = [:]
+    private var searchTask: Task<Void, Never>?
 
+    // MARK: - Init
+    init(
+        context: ModelContext,
+        apiService: APIService = APIService(),
+        favoritesManager: FavoritesManager = FavoritesManager()
+    ) {
+        self.context = context
+        self.apiService = apiService
+        self.favoritesManager = favoritesManager
+    }
+
+    // MARK: - Public Methods
     func loadCities() async {
         isLoading = true
         errorMessage = nil
         do {
-            let cityDTOs = try await apiService.fetchCities(
-                from: "https://gist.githubusercontent.com/hernan-uala/dce8843a8edbe0b0018b32e137bc2b3a/raw/0996accf70cb0ca0e16f9a99e0ee185fafca7af1/cities.json"
-            )
-            let favorites = favoritesManager.getFavorites()
+            let localCities = try context.fetch(FetchDescriptor<City>(sortBy: [SortDescriptor(\.nameLowerCased)]))
 
-            self.cities = cityDTOs
-                .map { dto in
-                    var city = City(from: dto)
-                    city.isFavorite = favorites.contains(city.id)
-                    return city
-                }
-                .sorted { $0.name.localizedCaseInsensitiveCompare($1.name) == .orderedAscending }
+            if localCities.isEmpty {
+                let remoteCities = try await apiService.fetchCities(from: citiesURL)
+                let mappedCities = remoteCities.map { City(from: $0) }
+
+                mappedCities.forEach(context.insert)
+                try context.save()
+
+                preparePreSearchData(for: mappedCities)
+                cities = mappedCities
+                filteredCities = mappedCities
+            } else {
+                preparePreSearchData(for: localCities)
+                cities = localCities
+                filteredCities = localCities
+            }
         } catch {
             errorMessage = "Error loading cities: \(error.localizedDescription)"
         }
+
         isLoading = false
     }
 
     func toggleFavorite(_ city: City) {
-        favoritesManager.toggleFavorite(cityID: city.id)
-        if let index = cities.firstIndex(where: { $0.id == city.id }) {
-            cities[index].isFavorite.toggle()
+        city.isFavorite.toggle()
+        do {
+            try context.save()
+        } catch {
+            errorMessage = "Error saving favorite: \(error.localizedDescription)"
         }
     }
 
-    var filteredCities: [City] {
-        cities
-            .filter { city in
-                (!showOnlyFavorites || city.isFavorite)
-                &&
-                (searchText.isEmpty || city.name.lowercased().hasPrefix(searchText.lowercased()))
+    func search() {
+        if showOnlyFavorites {
+            searchFavorites()
+        } else if searchText.isEmpty {
+            filteredCities = cities
+        } else {
+            filteredCities = preSearchedMaps[searchText] ?? []
+        }
+    }
+
+    // MARK: - Private Helpers
+    private func scheduleSearch() {
+        searchTask?.cancel()
+        searchTask = Task(priority: .background) { self.search() }
+    }
+
+    private func preparePreSearchData(for cities: [City]) {
+        preSearchedMaps.removeAll()
+
+        for city in cities {
+            for index in 1..<city.name.count {
+                let prefix = String(city.name.prefix(index))
+                preSearchedMaps[prefix, default: []].append(city)
             }
-            .sorted {
-                if $0.name == $1.name {
-                    return $0.country < $1.country
-                }
-                return $0.name < $1.name
-            }
+        }
+    }
+
+    private func searchFavorites() {
+        guard !searchText.isEmpty else {
+            filteredCities = showOnlyFavorites
+            ? cities.filter { $0.isFavorite }
+            : cities
+            return
+        }
+
+        let prefixLower = searchText.lowercased()
+        let predicate = #Predicate<City> { city in
+            city.nameLowerCased.starts(with: prefixLower) && city.isFavorite
+        }
+
+        let descriptor = FetchDescriptor<City>(
+            predicate: predicate,
+            sortBy: [SortDescriptor(\.nameLowerCased)]
+        )
+
+        do {
+            filteredCities = try context.fetch(descriptor)
+        } catch {
+            errorMessage = "Failed to search favorites: \(error.localizedDescription)"
+        }
     }
 }

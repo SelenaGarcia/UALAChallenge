@@ -9,11 +9,14 @@ import SwiftUI
 import SwiftData
 
 struct ContentView: View {
+    @Environment(\.modelContext) private var context
+
     var body: some View {
-        CityListView()
+        CityListView(modelContext: context)
     }
 }
 
 #Preview {
-    CityListView()
+    @Previewable @Environment(\.modelContext) var context
+    CityListView(modelContext: context)
 }

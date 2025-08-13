@@ -23,7 +23,7 @@ struct PortraitCityList: View {
                     onSelectMap: { selectedCityForMap = $0 },
                     onSelectDetail: { selectedCityForDetail = $0 }
                 )
-                .navigationTitle("Cities")
+                .navigationTitle("Cities (\(cities.count))")
                 .navigationDestination(item: $selectedCityForMap) { city in
                     CityFullMapView(city: city)
                 }
