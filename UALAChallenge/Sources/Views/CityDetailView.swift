@@ -78,7 +78,7 @@ struct CityDetailView: View {
                         .frame(height: 300)
                         .cornerRadius(12)
                 }
-
+                .padding()
             }
 
             Text(viewModel.isDayTime ? "☀️" : "🌙")

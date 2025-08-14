@@ -8,6 +8,7 @@
 import SwiftUI
 import MapKit
 
+@MainActor
 final class CityListViewModel: ObservableObject {
 
     private let repository: CityRepositoryProtocol
