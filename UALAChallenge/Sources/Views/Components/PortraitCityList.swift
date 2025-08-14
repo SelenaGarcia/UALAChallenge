@@ -15,6 +15,11 @@ struct PortraitCityList: View {
     var body: some View {
         NavigationStack {
             VStack {
+                Text("Cities 📍")
+                    .font(.title)
+                    .fontWeight(.bold)
+                    .foregroundColor(.white)
+                    .padding(.top)
                 SearchBarView(searchText: $viewModel.searchText)
                 FavoritesToggleView(showOnlyFavorites: $viewModel.showOnlyFavorites)
                 CityListViewComponent(
@@ -26,7 +31,11 @@ struct PortraitCityList: View {
                         await viewModel.loadCities(stratgy: .remoteOnly)
                     }
                 )
-                .navigationTitle("Cities (\(cities.count))")
+                .scrollContentBackground(.hidden)
+                .background(Color.green.opacity(0.6))
+                .listStyle(.plain)
+                .tint(.white)
+                .navigationTitle("")
                 .navigationDestination(item: $selectedCityForMap) { city in
                     CityFullMapView(city: city)
                 }
@@ -34,6 +43,9 @@ struct PortraitCityList: View {
                     CityDetailView(city: city)
                 }
             }
+            .background(Color.purple.opacity(0.6))
+            .toolbarBackground(Color.green.opacity(0.6), for: .navigationBar)
+            .toolbarColorScheme(.light, for: .navigationBar)
         }
     }
 }

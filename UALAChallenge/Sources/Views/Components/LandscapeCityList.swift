@@ -17,6 +17,11 @@ struct LandscapeCityList: View {
         NavigationStack {
             HStack(spacing: 0) {
                 VStack {
+                    Text("Cities 📍")
+                        .font(.title)
+                        .fontWeight(.bold)
+                        .foregroundColor(.white)
+                        .padding(.top, UIDevice.current.orientation.isLandscape ? 30 : 0)
                     SearchBarView(searchText: $viewModel.searchText)
                     FavoritesToggleView(showOnlyFavorites: $viewModel.showOnlyFavorites)
                     CityListViewComponent(
@@ -29,6 +34,11 @@ struct LandscapeCityList: View {
                         }
                     )
                 }
+                .scrollContentBackground(.hidden)
+                .background(Color.green.opacity(0.6))
+                .listStyle(.plain)
+                .tint(.white)
+                .navigationTitle("")
                 .frame(width: width * 0.3)
 
                 if let city = selectedCityForMap {
@@ -43,6 +53,9 @@ struct LandscapeCityList: View {
             .navigationDestination(item: $selectedCityForDetail) { city in
                 CityDetailView(city: city)
             }
+            .background(Color.purple.opacity(0.6))
+            .toolbarBackground(Color.green.opacity(0.6), for: .navigationBar)
+            .toolbarColorScheme(.light, for: .navigationBar)
         }
     }
 }
