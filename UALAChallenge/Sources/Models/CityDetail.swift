@@ -26,4 +26,14 @@ struct CityDetail: Codable {
         let svg: String?
         let alt: String?
     }
+
+    init(population: Int?, cca2: String?, capital: [String]?, flag: String?, timezones: [String]?, name: Name?, flags: Flags?) {
+        self.population = population
+        self.cca2 = cca2
+        self.capital = capital
+        self.flag = flag
+        self.timezones = timezones
+        self.name = name
+        self.flags = flags
+    }
 }
